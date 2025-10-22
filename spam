@@ -1,0 +1,38 @@
+import discord
+from discord.ext import commands
+
+# Replace with your bot's token
+TOKEN = 'MTQzMDQ1MjEzNjgwNTc5Nzk2MQ.GEKigL.ueYJCDwGt_PFW8sYYaE2EO8qbdtVg_VcSTkdaA'
+
+# Create a bot instance
+intents = discord.Intents.default()
+intents.messages = True
+intents.members = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+# Register the slash command with the bot
+@bot.event
+async def on_ready():
+    print(f'Logged in as {bot.user}')
+    
+    # Sync the commands with Discord (important for slash commands)
+    await bot.tree.sync()
+    print("Slash commands synced.")
+
+@bot.tree.command(name="dm", description="Send a DM to the mentioned user 100 times with the specified message.")
+async def dm(interaction: discord.Interaction, member: discord.Member, message: str):
+    """Send a DM to the mentioned user 100 times with the specified message."""
+    try:
+        for i in range(100):
+            await member.send(f"{message}")
+        await interaction.response.send_message(f"Sent to{member.name}")
+    except discord.errors.Forbidden:
+        # If the bot can't DM the user (e.g., DMs are disabled), inform the sender
+        await interaction.response.send_message(f"Could not send a DM to {member.name}. They might have DMs disabled.")
+    except discord.errors.HTTPException as e:
+        # Handles any other potential errors
+        await interaction.response.send_message(f"An error occurred: {e}")
+
+# Run the bot
+bot.run(TOKEN)
